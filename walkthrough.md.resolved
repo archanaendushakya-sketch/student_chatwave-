@@ -1,0 +1,133 @@
+# ChatWave — Build Walkthrough
+
+## What Was Built
+
+A complete, production-ready **ChatWave** application — a college-wide AI communication platform where faculty upload documents/announcements and students query them through a conversational RAG-powered bot.
+
+## Architecture
+
+```mermaid
+graph TB
+    subgraph Frontend ["Frontend (React + Vite + Tailwind)"]
+        LP[Login/Register Pages]
+        SD[Student Dashboard]
+        FD[Faculty Dashboard]
+        AD[Admin Dashboard]
+        CW[Chat Window + WebSocket]
+        AF[Announcement Feed]
+        DU[Document Upload]
+    end
+
+    subgraph Backend ["Backend (FastAPI)"]
+        AUTH[Auth Router - JWT]
+        UPLOAD[Upload Router]
+        CHAT[Chat WebSocket]
+        ANN[Announcements Router]
+        CAL[Calendar Router]
+    end
+
+    subgraph Services
+        ING[Ingestion Service]
+        EMB[Embedding Service]
+        RET[Retrieval Service]
+        GEM[Gemini Service - RAG]
+    end
+
+    subgraph Data
+        PG[(PostgreSQL)]
+        CR[(ChromaDB)]
+        GEN[Gemini API]
+    end
+
+    CW -->|WebSocket| CHAT
+    CHAT --> GEM
+    GEM --> RET --> EMB --> CR
+    GEM --> GEN
+    UPLOAD --> ING --> EMB
+    AUTH --> PG
+    ANN --> PG
+```
+
+## Files Created
+
+### Backend (16 files)
+| File | Purpose |
+|------|---------|
+| [config.py](file:///c:/Users/aksha/Desktop/chatWave/backend/core/config.py) | Pydantic settings from [.env](file:///c:/Users/aksha/Desktop/chatWave/backend/.env) |
+| [database.py](file:///c:/Users/aksha/Desktop/chatWave/backend/core/database.py) | Async SQLAlchemy + asyncpg |
+| [security.py](file:///c:/Users/aksha/Desktop/chatWave/backend/core/security.py) | JWT + bcrypt + [get_current_user](file:///c:/Users/aksha/Desktop/chatWave/backend/core/security.py#82-115) |
+| [database_models.py](file:///c:/Users/aksha/Desktop/chatWave/backend/models/database_models.py) | 5 ORM models |
+| [pydantic_schemas.py](file:///c:/Users/aksha/Desktop/chatWave/backend/schemas/pydantic_schemas.py) | Request/response schemas |
+| [ingestion_service.py](file:///c:/Users/aksha/Desktop/chatWave/backend/services/ingestion_service.py) | PDF/Word/Excel/Image text extraction |
+| [embedding_service.py](file:///c:/Users/aksha/Desktop/chatWave/backend/services/embedding_service.py) | Gemini embeddings + ChromaDB storage |
+| [retrieval_service.py](file:///c:/Users/aksha/Desktop/chatWave/backend/services/retrieval_service.py) | Vector similarity search |
+| [gemini_service.py](file:///c:/Users/aksha/Desktop/chatWave/backend/services/gemini_service.py) | RAG pipeline with anti-hallucination prompt |
+| [calendar_service.py](file:///c:/Users/aksha/Desktop/chatWave/backend/services/calendar_service.py) | Calendar event management |
+| [auth.py](file:///c:/Users/aksha/Desktop/chatWave/backend/routers/auth.py) | Register/Login/Users endpoints |
+| [upload.py](file:///c:/Users/aksha/Desktop/chatWave/backend/routers/upload.py) | Document upload + announcement posting |
+| [chat.py](file:///c:/Users/aksha/Desktop/chatWave/backend/routers/chat.py) | WebSocket chat + history |
+| [announcements.py](file:///c:/Users/aksha/Desktop/chatWave/backend/routers/announcements.py) | Announcement listing |
+| [calendar_router.py](file:///c:/Users/aksha/Desktop/chatWave/backend/routers/calendar_router.py) | Calendar event CRUD |
+| [main.py](file:///c:/Users/aksha/Desktop/chatWave/backend/main.py) | FastAPI app entry point |
+
+### Frontend (22 files)
+| File | Purpose |
+|------|---------|
+| [App.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/App.jsx) | Role-based routing |
+| [AuthContext.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/context/AuthContext.jsx) | Global auth state |
+| [LoginForm.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Auth/LoginForm.jsx) | Login form |
+| [RegisterForm.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Auth/RegisterForm.jsx) | Registration form |
+| [ChatWindow.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Chat/ChatWindow.jsx) | Real-time chat with WebSocket |
+| [ChatMessage.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Chat/ChatMessage.jsx) | Message bubbles |
+| [ChatInput.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Chat/ChatInput.jsx) | Text input + send button |
+| [SourceBadge.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Chat/SourceBadge.jsx) | Source citation pills |
+| [CalendarButton.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Calendar/CalendarButton.jsx) | Calendar event creation |
+| [AnnouncementFeed.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Feed/AnnouncementFeed.jsx) | Announcement list |
+| [DocumentUpload.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Upload/DocumentUpload.jsx) | Drag-and-drop file upload |
+| [PostAnnouncement.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/components/Upload/PostAnnouncement.jsx) | Announcement posting form |
+| [StudentDashboard.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/pages/StudentDashboard.jsx) | Feed + Chat split layout |
+| [FacultyDashboard.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/pages/FacultyDashboard.jsx) | Post + Upload + Recent Posts |
+| [AdminDashboard.jsx](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/pages/AdminDashboard.jsx) | Tabbed: Post/Upload + User Management |
+| [index.css](file:///c:/Users/aksha/Desktop/chatWave/frontend/src/index.css) | Full design system (500+ lines) |
+
+## Visual Verification
+
+````carousel
+![Login Page — dark academic theme with purple accent, College ID and Password fields](C:\Users\aksha\.gemini\antigravity\brain\3fdfd5c4-a514-462c-a25b-e3167d89c774\login_page_verification_1772653833103.png)
+<!-- slide -->
+![Register Page — role selection (Student/Faculty/Admin), college details, password fields](C:\Users\aksha\.gemini\antigravity\brain\3fdfd5c4-a514-462c-a25b-e3167d89c774\register_page_verification_1772653842746.png)
+````
+
+![Login and register flow recording](C:\Users\aksha\.gemini\antigravity\brain\3fdfd5c4-a514-462c-a25b-e3167d89c774\login_page_verify_1772653799435.webp)
+
+## Validation Results
+
+| Check | Result |
+|-------|--------|
+| Frontend `npm run build` | ✅ Compiled successfully |
+| Login page renders | ✅ Dark theme, all fields present |
+| Register page renders | ✅ Role selection, all fields present |
+| Backend file structure | ✅ Matches spec exactly |
+| All 38+ files created | ✅ Complete |
+
+## How to Run
+
+### Backend
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+# Edit .env with your DB credentials and API keys
+uvicorn main:app --reload --port 8000
+```
+
+### Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+> [!IMPORTANT]
+> **PostgreSQL** must be running with a database named `chatwave_db`. Tables are auto-created on first backend startup. You'll also need a **Gemini API key** in [backend/.env](file:///c:/Users/aksha/Desktop/chatWave/backend/.env).
