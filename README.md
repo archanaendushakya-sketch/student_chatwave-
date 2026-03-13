@@ -184,4 +184,5 @@ All foreign keys use `ON DELETE CASCADE`.
 - College data isolated by `college_name` in both PostgreSQL and ChromaDB
 - All queries use **SQLAlchemy ORM** — no raw SQL anywhere
 #   s t u d e n t _ c h a t w a v e -  
+ #   s t u d e n t _ c h a t w a v e -  
  
